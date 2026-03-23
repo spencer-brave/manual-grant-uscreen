@@ -1,0 +1,420 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>BRAVE+ Manual Grant</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg: #0f1114;
+      --surface: #191b20;
+      --surface-raised: #22252b;
+      --border: #2e3138;
+      --border-focus: #5c6bc0;
+      --text: #e2e4e9;
+      --text-muted: #828899;
+      --accent: #5c6bc0;
+      --accent-hover: #7986cb;
+      --success-bg: #0e2818;
+      --success-border: #1b5e30;
+      --success-text: #66bb6a;
+      --warn-bg: #2a2210;
+      --warn-border: #5c4a1e;
+      --warn-text: #ffb74d;
+      --error-bg: #2a1215;
+      --error-border: #5c1e24;
+      --error-text: #ef5350;
+      --radius: 8px;
+      --font: 'DM Sans', system-ui, sans-serif;
+      --mono: 'DM Mono', monospace;
+    }
+
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: var(--font);
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      display: flex;
+      align-items: flex-start;
+      justify-content: center;
+      padding: 60px 20px;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    .container {
+      width: 100%;
+      max-width: 480px;
+    }
+
+    .header {
+      margin-bottom: 36px;
+    }
+
+    .header h1 {
+      font-size: 20px;
+      font-weight: 600;
+      letter-spacing: -0.01em;
+      margin-bottom: 6px;
+    }
+
+    .header p {
+      font-size: 13px;
+      color: var(--text-muted);
+      line-height: 1.5;
+    }
+
+    .badge {
+      display: inline-block;
+      font-family: var(--mono);
+      font-size: 11px;
+      font-weight: 500;
+      color: var(--accent);
+      background: rgba(92, 107, 192, 0.12);
+      border: 1px solid rgba(92, 107, 192, 0.2);
+      padding: 3px 8px;
+      border-radius: 4px;
+      margin-bottom: 12px;
+      letter-spacing: 0.03em;
+    }
+
+    .form-group {
+      margin-bottom: 20px;
+    }
+
+    .form-group label {
+      display: block;
+      font-size: 13px;
+      font-weight: 500;
+      color: var(--text-muted);
+      margin-bottom: 6px;
+      letter-spacing: 0.01em;
+    }
+
+    .form-group input {
+      width: 100%;
+      padding: 10px 12px;
+      font-family: var(--mono);
+      font-size: 14px;
+      color: var(--text);
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      outline: none;
+      transition: border-color 0.15s;
+    }
+
+    .form-group input::placeholder {
+      color: #4a4e59;
+    }
+
+    .form-group input:focus {
+      border-color: var(--border-focus);
+    }
+
+    .form-group input:disabled {
+      opacity: 0.5;
+      cursor: not-allowed;
+    }
+
+    button[type="submit"] {
+      width: 100%;
+      padding: 11px 16px;
+      font-family: var(--font);
+      font-size: 14px;
+      font-weight: 600;
+      color: #fff;
+      background: var(--accent);
+      border: none;
+      border-radius: var(--radius);
+      cursor: pointer;
+      transition: background 0.15s, opacity 0.15s;
+      margin-top: 4px;
+    }
+
+    button[type="submit"]:hover:not(:disabled) {
+      background: var(--accent-hover);
+    }
+
+    button[type="submit"]:disabled {
+      opacity: 0.5;
+      cursor: not-allowed;
+    }
+
+    /* ── Result panel ──────────────────────────────────── */
+
+    .result {
+      margin-top: 24px;
+      padding: 14px 16px;
+      border-radius: var(--radius);
+      border: 1px solid;
+      font-size: 13px;
+      line-height: 1.6;
+      display: none;
+    }
+
+    .result.visible { display: block; }
+
+    .result.success {
+      background: var(--success-bg);
+      border-color: var(--success-border);
+      color: var(--success-text);
+    }
+
+    .result.warn {
+      background: var(--warn-bg);
+      border-color: var(--warn-border);
+      color: var(--warn-text);
+    }
+
+    .result.error {
+      background: var(--error-bg);
+      border-color: var(--error-border);
+      color: var(--error-text);
+    }
+
+    .result .result-title {
+      font-weight: 600;
+      font-size: 14px;
+      margin-bottom: 6px;
+    }
+
+    .result .result-detail {
+      font-family: var(--mono);
+      font-size: 12px;
+      word-break: break-all;
+      opacity: 0.85;
+    }
+
+    .result .result-detail span {
+      display: block;
+      padding: 2px 0;
+    }
+
+    .result .result-detail .detail-label {
+      display: inline;
+      opacity: 0.6;
+      margin-right: 4px;
+    }
+
+    /* ── Loading spinner ───────────────────────────────── */
+
+    .spinner {
+      display: inline-block;
+      width: 14px;
+      height: 14px;
+      border: 2px solid rgba(255, 255, 255, 0.3);
+      border-top-color: #fff;
+      border-radius: 50%;
+      animation: spin 0.6s linear infinite;
+      vertical-align: middle;
+      margin-right: 8px;
+    }
+
+    @keyframes spin {
+      to { transform: rotate(360deg); }
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <div class="header">
+      <div class="badge">BRAVE+ Admin</div>
+      <h1>Manual Access Grant</h1>
+      <p>Grant Uscreen streaming access for a customer whose Skio webhook didn't fire. Verifies the subscription is active before granting.</p>
+    </div>
+
+    <form id="grantForm">
+      <div class="form-group">
+        <label for="email">Customer Email</label>
+        <input
+          type="email"
+          id="email"
+          name="email"
+          placeholder="customer@example.com"
+          required
+          autocomplete="off"
+          spellcheck="false"
+        >
+      </div>
+      <div class="form-group">
+        <label for="subscriptionId">Skio Subscription ID</label>
+        <input
+          type="text"
+          id="subscriptionId"
+          name="subscriptionId"
+          placeholder="e.g. clx7f..."
+          required
+          autocomplete="off"
+          spellcheck="false"
+        >
+      </div>
+      <button type="submit" id="submitBtn">Grant Access</button>
+    </form>
+
+    <div class="result" id="result">
+      <div class="result-title" id="resultTitle"></div>
+      <div class="result-detail" id="resultDetail"></div>
+    </div>
+  </div>
+
+  <script>
+    // ── Config ────────────────────────────────────────────
+    // The page is served from the same Express app, so the
+    // API base is just the current origin.
+    const API_URL = `${window.location.origin}/admin/manual-grant`;
+
+    const form = document.getElementById("grantForm");
+    const emailInput = document.getElementById("email");
+    const subInput = document.getElementById("subscriptionId");
+    const submitBtn = document.getElementById("submitBtn");
+    const resultEl = document.getElementById("result");
+    const resultTitle = document.getElementById("resultTitle");
+    const resultDetail = document.getElementById("resultDetail");
+
+    function setLoading(on) {
+      emailInput.disabled = on;
+      subInput.disabled = on;
+      submitBtn.disabled = on;
+      submitBtn.innerHTML = on
+        ? '<span class="spinner"></span>Granting access…'
+        : "Grant Access";
+    }
+
+    function showResult(type, title, details) {
+      resultEl.className = `result visible ${type}`;
+      resultTitle.textContent = title;
+      resultDetail.innerHTML = details
+        .map(([label, value]) =>
+          `<span><span class="detail-label">${label}:</span>${value}</span>`
+        )
+        .join("");
+    }
+
+    function hideResult() {
+      resultEl.className = "result";
+    }
+
+    form.addEventListener("submit", async (e) => {
+      e.preventDefault();
+      hideResult();
+
+      const email = emailInput.value.trim();
+      const subscriptionId = subInput.value.trim();
+
+      if (!email || !subscriptionId) return;
+
+      setLoading(true);
+
+      // ── 1. Attempt the fetch ────────────────────────────
+      let res;
+      try {
+        res = await fetch(API_URL, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ email, subscriptionId }),
+        });
+      } catch (networkErr) {
+        // Network-level failure — server unreachable, DNS, CORS, etc.
+        setLoading(false);
+        showResult("error", "Network Error — could not reach the server", [
+          ["Error", networkErr.message || "Unknown network error"],
+          ["Hint", "Check that the Render service is running and try again"],
+        ]);
+        return;
+      }
+
+      // ── 2. Parse the response body ──────────────────────
+      let data;
+      try {
+        data = await res.json();
+      } catch (parseErr) {
+        // Server returned non-JSON (crash, HTML error page, etc.)
+        setLoading(false);
+        showResult("error", `Server returned an unexpected response (HTTP ${res.status})`, [
+          ["Status", `${res.status} ${res.statusText}`],
+          ["Error", "Response was not valid JSON — the server may have crashed"],
+          ["Hint", "Check Render logs for details and try again"],
+        ]);
+        return;
+      }
+
+      setLoading(false);
+
+      // ── 3. Handle by status code ────────────────────────
+      if (res.ok && data.success) {
+        if (data.alreadyHadAccess) {
+          showResult("warn", "Customer already had access — no action taken", [
+            ["Email", email],
+            ["Subscription", subscriptionId],
+            ["Uscreen Customer ID", data.uscreenCustomerId],
+            ["Uscreen Access ID", data.uscreenAccessId],
+          ]);
+        } else {
+          showResult("success", "Access granted successfully", [
+            ["Email", email],
+            ["Subscription", subscriptionId],
+            ["Uscreen Customer ID", data.uscreenCustomerId],
+            ["Uscreen Access ID", data.uscreenAccessId],
+          ]);
+        }
+        return;
+      }
+
+      // ── Error responses from the API ────────────────────
+      const errorMessage = data.error || "Unknown error";
+
+      switch (res.status) {
+        case 400:
+          showResult("error", "Invalid input", [
+            ["Error", errorMessage],
+            ["Hint", "Check the email format and subscription ID and try again"],
+          ]);
+          break;
+
+        case 404:
+          showResult("error", "Subscription not found in Skio", [
+            ["Subscription", subscriptionId],
+            ["Error", errorMessage],
+            ["Hint", "Verify the Skio Subscription ID is correct"],
+          ]);
+          break;
+
+        case 409:
+          showResult("error", "Subscription is not active", [
+            ["Subscription", subscriptionId],
+            ["Error", errorMessage],
+            ["Hint", "The subscription may be cancelled or paused — check Skio"],
+          ]);
+          break;
+
+        case 502:
+          showResult("error", "Could not reach Skio to verify subscription", [
+            ["Error", errorMessage],
+            ["Hint", "Skio's API may be temporarily unavailable — try again in a few minutes"],
+          ]);
+          break;
+
+        case 500:
+          showResult("error", "Server error during access grant", [
+            ["Email", email],
+            ["Subscription", subscriptionId],
+            ["Error", errorMessage],
+            ["Hint", "The grant failed midway — check Render logs for details and retry (the endpoint is idempotent)"],
+          ]);
+          break;
+
+        default:
+          showResult("error", `Unexpected error (HTTP ${res.status})`, [
+            ["Status", `${res.status} ${res.statusText}`],
+            ["Error", errorMessage],
+            ["Hint", "Report this to the dev team with the details above"],
+          ]);
+      }
+    });
+  </script>
+</body>
+</html>
